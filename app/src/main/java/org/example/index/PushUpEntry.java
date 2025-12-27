@@ -1,3 +1,5 @@
+package org.example.index;
+
 public class PushUpEntry {
     public int key;
     public int childPageId;
