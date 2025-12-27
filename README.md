@@ -1,180 +1,152 @@
-🚀 AeroDB — Java Database Storage Engine
+# 🚀 AeroDB
 
-AeroDB is a high-performance, bare-metal database storage engine built from scratch in pure Java, designed to mirror the internal architecture of industrial-grade databases like PostgreSQL and MySQL — without implementing SQL.
+**AeroDB** is a low-level, high-performance **Java database storage engine** built from scratch to replicate the internal architecture of industrial-grade databases like **PostgreSQL** and **MySQL** — **without implementing SQL**.
 
-AeroDB focuses entirely on disk I/O, paging, memory management, and indexing, providing a strong low-level foundation for building higher-level database systems.
+It focuses exclusively on **disk storage, paging, memory management, and indexing**, serving as a foundational layer for building custom databases or query engines.
 
-📘 Introduction
+---
 
-AeroDB is a low-level storage engine written in pure Java with zero external database dependencies.
+## 📌 Problem Statement
 
-It answers the fundamental question behind database internals:
+> **How can we efficiently work with terabytes of data using only gigabytes of RAM?**
 
-How do we efficiently access terabytes of data using only gigabytes of RAM?
+AeroDB addresses this by implementing:
+- Page-based disk storage
+- A memory buffer pool to cache hot pages
+- Disk-aware indexing for fast lookups
 
-AeroDB provides a minimal yet industrial-grade storage foundation for:
+---
 
-Record storage
+## ✨ Key Features
 
-Page-based disk files
+- ✅ Pure Java implementation (no JDBC, no external databases)
+- ✅ Fixed-size **4KB page-based storage**
+- ✅ Heap files using **slotted-page architecture**
+- ✅ Custom binary serialization
+- ✅ Disk-backed **B+ Tree index (O(log N))**
+- ✅ **LRU-based Buffer Pool** with dirty-page tracking
+- ✅ Designed to scale beyond available memory
 
-B+ Tree indexing
+---
 
-Buffer pool memory management
+## 🧱 System Architecture
+            ┌─────────────┐
+            │ Query Layer │   (Not implemented)
+            └──────▲──────┘
+                   │
+    ┌──────────────┴──────────────┐
+    │          AeroDB Core         │
+    │                              │
+    │  ┌──────────┐  ┌─────────┐  │
+    │  │ B+ Tree  │  │ HeapFile│  │
+    │  └────▲─────┘  └────▲────┘  │
+    │       │               │     │
+    │  ┌────┴────────────────┴──┐ │
+    │  │       Buffer Pool       │ │
+    │  └──────────▲─────────────┘ │
+    │             │               │
+    │        ┌────┴─────┐          │
+    │        │ Disk I/O │          │
+    │        └──────────┘          │
+    └──────────────────────────────┘
 
-Custom binary serialization
+    
+---
 
-Efficient disk interaction using Java NIO
+## 🗄️ Disk Storage Model
 
-This project is ideal for:
+### Page-Based Storage
+- All data is stored in **fixed-size 4KB pages**
+- Disk offset calculation:
 
-Learning database internals
 
-Systems research
+### Heap Files (Slotted Pages)
+- Records stored without global ordering
+- Each page contains:
+- Page header
+- Slot directory
+- Record data region
+- Supports variable-length records with efficient space reuse
 
-Academic DBMS labs
+---
 
-Building custom databases, key–value stores, or query engines
+## 🌳 Indexing — B+ Tree
 
-✨ Features
+To avoid full table scans, AeroDB includes a **disk-optimized B+ Tree index**:
 
-Pure Java implementation
+- Self-balancing structure
+- **O(log N)** search, insert, and delete
+- Each node fits exactly **one 4KB page**
+- Internal nodes store navigation keys
+- Leaf nodes store `(PageId, SlotId)` pointers
+- Optimized to minimize disk seeks
 
-No JDBC
+---
 
-No external databases (SQLite, H2, etc.)
+## 🧠 Memory Management — Buffer Pool
 
-Paged on-disk file architecture
+AeroDB uses a custom **Buffer Pool Manager** to reduce disk I/O:
 
-Fixed 4KB block size
+- **LRU eviction policy**
+- Pin / Unpin semantics
+- Dirty-page tracking
+- Flush-on-eviction for durability
 
-Custom binary serialization
+This enables AeroDB to manage datasets far larger than available RAM.
 
-Integers
+---
 
-Fixed-size & variable-length strings
+## 🛠️ Tech Stack
 
-Record pointers and offsets
+| Component | Technology |
+|---------|-----------|
+| Language | Java |
+| Build Tool | Gradle |
+| Disk I/O | `FileChannel`, `ByteBuffer` |
+| Storage | Heap Files (Slotted Pages) |
+| Indexing | Custom B+ Tree |
+| Dependencies | None (Zero external DB libraries) |
 
-Heap File with Slotted Page design
+---
 
-Supports variable-length records
+## 🎯 Project Scope
 
-Efficient space reuse inside pages
+AeroDB intentionally **does not implement SQL**.
 
-Disk-aware B+ Tree index
+Its goal is to:
+- Expose database internals
+- Provide a low-level storage foundation
+- Enable future layers such as:
+- SQL engines
+- Query planners
+- Key–value stores
 
-O(log N) record lookups
+---
 
-Page-aligned tree nodes
+## 🧪 Project Status
 
-Buffer Pool Manager
+- Core storage engine implemented
+- Heap files and slotted pages functional
+- B+ Tree indexing operational
+- Buffer pool active and extensible
 
-LRU eviction policy
+---
 
-Dirty-page tracking
+## 📄 Resume-Ready Summary
 
-Flush-on-eviction for durability
+> **Built AeroDB, a Java-based database storage engine implementing heap files, slotted pages, B+ Tree indexing, and an LRU buffer pool to efficiently manage disk-resident data beyond available RAM.**
 
-Designed to scale beyond available RAM
+---
 
-🧠 Architecture Overview
-1️⃣ Disk I/O & Paging
+## 📚 Learning Value
 
-AeroDB organizes all data into fixed-size 4KB pages, aligned with common operating system page sizes.
+AeroDB is ideal for:
+- DBMS coursework
+- Systems programming practice
+- Understanding real-world database internals
 
-Core Concepts:
+---
 
-FileChannel + ByteBuffer
+⭐ If you’re interested in database internals, feel free to explore or fork the project.
 
-Efficient, low-level disk access
 
-Minimizes unnecessary data copies
-
-Page Abstraction
-
-Uniform interface for all disk reads and writes
-
-Custom Binary Encoding
-
-Integers
-
-Strings
-
-Page IDs and slot offsets
-
-2️⃣ Heap Files (Slotted Pages)
-
-AeroDB uses a heap-organized file structure with slotted pages:
-
-Records stored without global ordering
-
-Each page contains:
-
-Header metadata
-
-Slot directory
-
-Record data region
-
-Supports variable-length records
-
-Efficient space utilization and deletion handling
-
-This design ensures:
-
-Predictable disk access patterns
-
-Minimal fragmentation
-
-Fast record insertion and lookup
-
-3️⃣ Indexing — B+ Tree
-
-To avoid expensive full-file scans, AeroDB includes a disk-optimized B+ Tree index:
-
-Self-balancing tree with O(log N) search, insert, and delete
-
-Each node fits exactly one 4KB page
-
-Internal nodes store navigation keys
-
-Leaf nodes store record pointers (PageID + SlotID)
-
-Minimizes random disk seeks
-
-This enables indexing at database scale, not just in memory.
-
-4️⃣ Memory Management — Buffer Pool
-
-Disk access is the slowest part of any database system.
-AeroDB includes a custom Buffer Pool Manager to cache pages in RAM.
-
-Key Features:
-
-LRU eviction policy
-
-Implemented using a HashMap + Doubly Linked List
-
-Pin / Unpin semantics
-
-Prevents eviction of pages currently in use
-
-Dirty page tracking
-
-Modified pages written back safely
-
-Flush-on-eviction
-
-Ensures durability
-
-This allows AeroDB to scale well beyond the limits of physical memory.
-
-🛠️ Tech Stack
-Component	Technology
-Language	Java
-Build Tool	Gradle
-Disk I/O	java.nio.channels.FileChannel
-Memory	java.nio.ByteBuffer
-Indexing	Custom B+ Tree
-Dependencies	Zero external DB libraries
