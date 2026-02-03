@@ -132,12 +132,6 @@ Its goal is to:
 
 ---
 
-## 📄 Resume-Ready Summary
-
-> **Built AeroDB, a Java-based database storage engine implementing heap files, slotted pages, B+ Tree indexing, and an LRU buffer pool to efficiently manage disk-resident data beyond available RAM.**
-
----
-
 ## 📚 Learning Value
 
 AeroDB is ideal for:
