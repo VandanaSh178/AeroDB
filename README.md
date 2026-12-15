@@ -132,6 +132,51 @@ Its goal is to:
 
 ---
 
+## 🚀 Getting Started
+
+### Prerequisites
+
+- JDK 21 (the Gradle application module configures a Java 21 toolchain).
+- Git.
+
+### Clone the repository
+
+```bash
+git clone https://github.com/VandanaSh178/AeroDB.git
+cd AeroDB
+```
+
+### Build and test
+
+On Windows:
+
+```powershell
+.\gradlew.bat :app:build
+.\gradlew.bat :app:test
+```
+
+On macOS/Linux:
+
+```bash
+./gradlew :app:build
+./gradlew :app:test
+```
+
+The project uses the Gradle Wrapper, so a separate Gradle installation is not required. The wrapper downloads the configured Gradle distribution on first use.
+
+## 🔍 What is intentionally out of scope?
+
+AeroDB is a storage-engine project, not a complete relational database. The query layer shown in the architecture is not implemented, and the project does not provide SQL execution. Its focus is the lower-level storage path: pages, heap-file record layout, buffer-pool management, and indexing.
+
+This distinction is important when comparing AeroDB with PostgreSQL or MySQL: those systems are architectural references, not a claim that AeroDB currently provides their full feature set.
+
+## 🧭 Suggested exploration order
+
+1. Start with the page and disk-I/O abstractions to understand how fixed-size pages are represented.
+2. Follow the heap-file and slotted-page code to see how records are placed within pages.
+3. Trace buffer-pool fetch, pin/unpin, eviction, and dirty-page handling.
+4. Explore the B+ Tree implementation and how leaf entries refer to heap-file records.
+
 ## 📚 Learning Value
 
 AeroDB is ideal for:
